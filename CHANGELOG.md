@@ -467,4 +467,9 @@ It's called "Plan", not "Today", so it reads as a guide, not a deadline.
 **Why:** the test is Dec 12 and these are targeted at his exact misses. The
 questions PDF has no hints or answers in it, so he has to try first; the hints
 in the app give one step at a time instead of the whole solution.
+- Dec 2, later: each practice question has a "❓ Still don't get it" button.
+  Tapped ones turn red and show up under the list as "For the tutor: #3, #8".
+  Saved in `guri-plan` under `stuck:<id>`. The typed box is now just for
+  anything else to tell the tutor. **Why:** tapping is faster than typing
+  numbers, so he's more likely to actually flag what he can't do.
 

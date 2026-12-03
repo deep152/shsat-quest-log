@@ -1538,7 +1538,7 @@ const PLAN = {
         {"t": "Probability to a count", "h1": "If red is 2/7 of the marbles, what fraction are NOT red?", "h2": "Blue + green = 35, and that is 5/7 of all the marbles. Find the total first, then take 2/7 of it.", "ans": "14 red (total 49)"},
         {"t": "Changing a probability", "h1": "For the chance to be 1/2, the 6 cherries must be half of what is left. How many pieces left in total?", "h2": "So 18 − 12 = 6 pieces must be sold. To use as few lemons as possible, sell the oranges first.", "ans": "3 lemons"},
       ],
-        ask: "Which ones didn't you get, even with hints? (like 3, 8)" },
+        ask: "Anything else to tell the tutor? (optional)" },
     ] },
     { label: "EVERY DAY", items: [
       { id: "1202b", text: "Reading: 1 page", page: "Nonfiction p.95 or Fiction & Poetry p.139 · find the line that proves each answer" },
@@ -1548,7 +1548,7 @@ const PLAN = {
 
 // Tap-to-show hints for a practice sheet. Each tap shows one more step, so he
 // tries again after each hint before looking at the answer.
-function HintList({ hints }) {
+function HintList({ hints, stuck, toggleStuck }) {
   const [shown, setShown] = useState({});
   const step = (k) => setShown({ ...shown, [k]: Math.min((shown[k] || 0) + 1, 3) });
   const labels = ["Hint 1", "Hint 2", "Check answer"];
@@ -1563,11 +1563,17 @@ function HintList({ hints }) {
             {n >= 1 && <div style={{ ...S.body, fontSize: 12.5, color: "#F2C14E", marginTop: 4 }}>Hint 1: {h.h1}</div>}
             {n >= 2 && <div style={{ ...S.body, fontSize: 12.5, color: "#F2C14E", marginTop: 4 }}>Hint 2: {h.h2}</div>}
             {n >= 3 && <div style={{ ...S.body, fontSize: 12.5, color: "#3DDC97", marginTop: 4 }}>Answer: {h.ans}</div>}
-            {n < 3 && (
-              <button onClick={() => step(k)} style={{ ...S.addNoteBtn, marginTop: 6, color: "#6FA8FF" }}>
-                {labels[n]}
+            <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
+              {n < 3 && (
+                <button onClick={() => step(k)} style={{ ...S.addNoteBtn, marginTop: 6, color: "#6FA8FF" }}>
+                  {labels[n]}
+                </button>
+              )}
+              <button onClick={() => toggleStuck(k + 1)} aria-label={`Stuck on ${k + 1}`}
+                style={{ ...S.addNoteBtn, marginTop: 6, color: stuck.includes(k + 1) ? "#FF7A7A" : "#7A8598" }}>
+                {stuck.includes(k + 1) ? "❓ Still don't get it ✓" : "❓ Still don't get it"}
               </button>
-            )}
+            </div>
           </div>
         );
       })}
@@ -1623,7 +1629,27 @@ function PlanTab() {
                     ))}
                   </div>
                 )}
-                {i.hints && <HintList hints={i.hints} />}
+                {i.hints && (() => {
+                  // Saved with the plan as "stuck:<id>" so the list survives a reload.
+                  const stuck = done["stuck:" + i.id] || [];
+                  const toggleStuck = (q) => {
+                    const list = stuck.includes(q) ? stuck.filter((x) => x !== q) : [...stuck, q].sort((a, b) => a - b);
+                    const next = { ...done, ["stuck:" + i.id]: list };
+                    if (!list.length) delete next["stuck:" + i.id];
+                    setDone(next);
+                    try { window.storage.set("guri-plan", JSON.stringify(next)).catch(() => {}); } catch (e) {}
+                  };
+                  return (
+                    <>
+                      <HintList hints={i.hints} stuck={stuck} toggleStuck={toggleStuck} />
+                      {stuck.length > 0 && (
+                        <div style={{ ...S.body, fontSize: 13, color: "#FF7A7A", marginTop: 8 }}>
+                          For the tutor: #{stuck.join(", #")}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
                 {i.ask && (
                   <input value={done["note:" + i.id] || ""} onChange={(e) => setNote(i.id, e.target.value)} placeholder={i.ask}
                     style={{ ...S.body, marginTop: 8, width: "100%", boxSizing: "border-box", fontSize: 14, color: "#E8ECF4", background: "#0E1219", border: "1px solid #2A3242", borderRadius: 8, padding: "9px 10px" }} />
