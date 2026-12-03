@@ -39,7 +39,8 @@ from watching my brother actually use it. Each version's full code is in
 | — | Nov 2 | "Only if there's time" lessons |
 | 28 | Nov 7 | [Final stretch: Tutorverse + Diagnostics](versions/2026-11-07-v28-diagnostic-redos.jsx) |
 | 29 | Nov 15 | [Kaplan folded away, Tutorverse by priority](versions/2026-11-15-v29-kaplan-shelf.jsx) |
-| 30 | Nov 19 | [Plan tab (current)](versions/2026-11-19-v30-plan-tab.jsx) |
+| 30 | Nov 19 | [Plan tab](versions/2026-11-19-v30-plan-tab.jsx) |
+| 31 | Dec 2 | [Practice sheet with hints (current)](versions/2026-12-02-v31-practice-hints.jsx) |
 
 ---
 
@@ -413,7 +414,7 @@ past comma splices and commas in a list.
   closest thing to how the real test asks grammar. The divider shows where the
   topic sets end and the mixed review starts.
 
-### v30 · Nov 19 · Plan tab (current)
+### v30 · Nov 19 · Plan tab
 - New **Plan** tab, second in the bar: a short hand-written plan in the order
   he should do things, split into "after school", "at the tutor" and "after
   the tutor, only if you have energy". Each step has a checkbox and its page;
@@ -453,4 +454,17 @@ It's called "Plan", not "Today", so it reads as a guide, not a deadline.
   Plan video buttons can now hold a direct link, not just a search.
   **Why:** he solves some questions a shortcut way (like counting on a grid for
   a midpoint) that won't work when the test only gives the points.
+
+### v31 · Dec 2 · Practice sheet with hints (current)
+- The Plan tab now starts with **Practice 2**: 12 questions like the ones he
+  missed, as a PDF he opens and does on paper, plus a one-page cheat sheet.
+  Both live in `practice/` so GitHub Pages hosts them.
+- Under it, each question has a tap-to-show hint: Hint 1, then Hint 2, then
+  the answer to check. Hints aren't saved, so they start hidden each time.
+- A box asks which ones he still didn't get, even with hints.
+- The old Thanksgiving-week steps are gone; "1 reading page a day" stays.
+
+**Why:** the test is Dec 12 and these are targeted at his exact misses. The
+questions PDF has no hints or answers in it, so he has to try first; the hints
+in the app give one step at a time instead of the whole solution.
 

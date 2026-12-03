@@ -13,6 +13,7 @@ on his phone every day, so **never break his saved progress**.
 - `guri-daily-checklist.jsx`: the app. One React component file. This is the source of truth.
 - `index.html`: what GitHub Pages serves. It's the `.jsx` pasted into a page (see below).
 - `versions/`: old versions, kept for history. Never edit them.
+- `practice/`: printable practice PDFs the Plan tab links to.
 - `CHANGELOG.md`: every change gets an entry with **what** changed and **why**.
 - `progress-sheet/Code.gs`: the Google Apps Script behind the progress Sheet.
   It's deployed by hand from the Sheet, so a change here means a new deployment.
