@@ -472,4 +472,11 @@ in the app give one step at a time instead of the whole solution.
   Saved in `guri-plan` under `stuck:<id>`. The typed box is now just for
   anything else to tell the tutor. **Why:** tapping is faster than typing
   numbers, so he's more likely to actually flag what he can't do.
+- Dec 9: Plan tab switched to two guided workbooks (in `practice/`). With the
+  tutor today: Workbook 2 Lessons 3, 6, 7 (the letter questions he left blank
+  on Practice 2), then Workbook 1 Lessons 8 and 9 (probability, sampling).
+  At home Thu/Fri: the rest of both, then the answer key (a separate PDF, so
+  he checks last) and a box for lessons that still don't make sense.
+  **Why:** the test is Dec 12 and these workbooks target exactly what he
+  missed on test C and Practice 2, with a short lesson under each question.
 

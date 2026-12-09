@@ -1519,29 +1519,20 @@ function WeakSpots() {
 // titles, so they keep working even if a video moves.
 const yt = (q) => (q.startsWith("http") ? q : "https://www.youtube.com/results?search_query=" + encodeURIComponent(q));
 const PLAN = {
-  title: "Practice 2",
+  title: "Workbooks",
   sections: [
-    { label: "DO THIS FIRST", items: [
-      { id: "1202a", text: "Practice 2: 12 questions like the ones you missed", page: "On paper. Show your work. Try each one before any hint.",
-        files: [["Open the questions", "practice/practice-2-questions.pdf"], ["Cheat sheet (keep it next to you)", "practice/cheat-sheet.pdf"]],
-        hints: [
-        {"t": "Shared cost, someone drops out", "h1": "How much does each friend pay at first? How much after k friends drop out?", "h2": "Subtract: g/(p − k) − g/p. Use the common bottom p(p − k). Test it with p = 5, k = 1, g = 100.", "ans": "gk / (p(p − k)). Check: p=5, k=1, g=100 gives 25 − 20 = 5."},
-        {"t": "Average of two numbers", "h1": "If a is 10 bigger than b, then a = b + ___.", "h2": "Average = (a + b) ÷ 2. Put in a = b + 10 and simplify. Try b = 7 to check.", "ans": "b + 5"},
-        {"t": "Tape or fence: count every piece", "h1": "Draw it. Count the pieces that are length p, and the pieces that are length q.", "h2": "4 pens need 3 dividers. Pieces of length p: 2 sides + 3 dividers. Area p × q = 450, so q = 450/p.", "ans": "5p + 450/p"},
-        {"t": "Percent more, and percent of the total", "h1": "“50% more girls than boys” means girls = 1.5 × b. It is not b + 50.", "h2": "Percent boys = boys ÷ everyone × 100. Everyone = b + 1.5b = 2.5b.", "ans": "100b / (2.5b) = 40%"},
-        {"t": "Total with empty spots", "h1": "If every box were completely full, how many pencils would there be?", "h2": "Now take away the empty spots: 2 boxes × 4 empty spots each.", "ans": "p = bm − 8"},
-        {"t": "Consecutive numbers, difference of squares", "h1": "Consecutive multiples of 3 are 3 apart. So x = y + ___.", "h2": "Square (y + 3), then subtract y². Check with y = 3 and x = 6: 36 − 9 = 27.", "ans": "6y + 9"},
-        {"t": "“Differ by” and the greater number", "h1": "Call the smaller number n. The greater number is n + ___.", "h2": "n + (n + 3) = x. Solve for n, then add 3 to get the greater number. Try x = 11.", "ans": "(x + 3) / 2. Check: x = 11 gives 4 and 7."},
-        {"t": "Two triangles, same base", "h1": "Area = ½ × base × height. Call the shorter height h.", "h2": "½·6·h + ½·6·3h = 72. Solve for h, then re-read the question: which height do they want?", "ans": "18 cm (h = 6, taller = 3 × 6)"},
-        {"t": "Tiling with sets", "h1": "Find the area of one set, then the area of the whole floor.", "h2": "Divide floor area by set area. The x² on the top and bottom cancel.", "ans": "20 sets (120x² ÷ 6x²)"},
-        {"t": "Area left over", "h1": "How many square feet is ONE tile? (Area, not side length.)", "h2": "Whole room area − counter area. Counter = 3 tiles × area of one tile.", "ans": "225 sq ft (300 − 75)"},
-        {"t": "Probability to a count", "h1": "If red is 2/7 of the marbles, what fraction are NOT red?", "h2": "Blue + green = 35, and that is 5/7 of all the marbles. Find the total first, then take 2/7 of it.", "ans": "14 red (total 49)"},
-        {"t": "Changing a probability", "h1": "For the chance to be 1/2, the 6 cherries must be half of what is left. How many pieces left in total?", "h2": "So 18 − 12 = 6 pieces must be sold. To use as few lemons as possible, sell the oranges first.", "ans": "3 lemons"},
-      ],
-        ask: "Anything else to tell the tutor? (optional)" },
+    { label: "WITH THE TUTOR TODAY", items: [
+      { id: "1209a", text: "Workbook 2: Lessons 3, 6 and 7 first", page: "The letter questions you left blank on Practice 2 (related numbers, fences, shared cost)",
+        files: [["Open Workbook 2", "practice/workbook-2.pdf"]] },
+      { id: "1209b", text: "Workbook 1: Lessons 8 and 9", page: "Probability and predicting from a sample",
+        files: [["Open Workbook 1", "practice/workbook-1.pdf"]] },
     ] },
-    { label: "EVERY DAY", items: [
-      { id: "1202b", text: "Reading: 1 page", page: "Nonfiction p.95 or Fiction & Poetry p.139 · find the line that proves each answer" },
+    { label: "AT HOME (THU AND FRI)", items: [
+      { id: "1209c", text: "The rest of both workbooks", page: "Try it first. Stuck? Read the lesson under it, then try again." },
+      { id: "1209d", text: "Check your answers last", page: "Then redo any you got wrong",
+        files: [["Answer key", "practice/workbook-answers.pdf"], ["Cheat sheet", "practice/cheat-sheet.pdf"]],
+        ask: "Which lessons still don't make sense? (like WB1 L6)" },
+      { id: "1209e", text: "Reading: 1 page", page: "Nonfiction p.95 or Fiction & Poetry p.139 · find the line that proves each answer" },
     ] },
   ],
 };
