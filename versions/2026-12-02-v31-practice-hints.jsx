@@ -1522,16 +1522,15 @@ const PLAN = {
   title: "Workbooks",
   sections: [
     { label: "WITH THE TUTOR TODAY", items: [
-      { id: "1209a", text: "Workbook 2: Lessons 3, 6 and 7 first", page: "The letter questions you left blank on Practice 2 (related numbers, fences, shared cost)",
-        files: [["Open Workbook 2", "practice/workbook-2.pdf"]] },
-      { id: "1209b", text: "Workbook 1: Lessons 8 and 9", page: "Probability and predicting from a sample",
-        files: [["Open Workbook 1", "practice/workbook-1.pdf"]] },
+      { id: "1209a", text: "Workbook: Set 2, Lessons 3, 6 and 7 first", page: "Set 2 starts on page 8 · the letter questions you left blank on Practice 2",
+        files: [["Open the workbook", "practice/workbook.pdf"]] },
+      { id: "1209b", text: "Workbook: Set 1, Lessons 8 and 9", page: "Pages 6–7 · probability and predicting from a sample" },
     ] },
     { label: "AT HOME (THU AND FRI)", items: [
-      { id: "1209c", text: "The rest of both workbooks", page: "Try it first. Stuck? Read the lesson under it, then try again." },
+      { id: "1209c", text: "The rest of the workbook", page: "Try it first. Stuck? Read the lesson under it, then try again." },
       { id: "1209d", text: "Check your answers last", page: "Then redo any you got wrong",
         files: [["Answer key", "practice/workbook-answers.pdf"], ["Cheat sheet", "practice/cheat-sheet.pdf"]],
-        ask: "Which lessons still don't make sense? (like WB1 L6)" },
+        ask: "Which lessons still don't make sense? (like Set 1 L6)" },
       { id: "1209e", text: "Reading: 1 page", page: "Nonfiction p.95 or Fiction & Poetry p.139 · find the line that proves each answer" },
     ] },
   ],

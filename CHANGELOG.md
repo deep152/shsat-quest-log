@@ -479,4 +479,7 @@ in the app give one step at a time instead of the whole solution.
   he checks last) and a box for lessons that still don't make sense.
   **Why:** the test is Dec 12 and these workbooks target exactly what he
   missed on test C and Practice 2, with a short lesson under each question.
+- Dec 9, later: the workbook is one file (`practice/workbook.pdf`, Set 1 then
+  Set 2 from page 8), not two. The split copies are gone. **Why:** it's one
+  workbook; two files made it look like two separate things to do.
 
