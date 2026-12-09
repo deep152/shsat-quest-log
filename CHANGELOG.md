@@ -482,4 +482,7 @@ in the app give one step at a time instead of the whole solution.
 - Dec 9, later: the workbook is one file (`practice/workbook.pdf`, Set 1 then
   Set 2 from page 8), not two. The split copies are gone. **Why:** it's one
   workbook; two files made it look like two separate things to do.
+- Dec 9, later: simpler. One step: open the workbook, start at the beginning,
+  do as much as he can, bring it to the tutor. Answer key button next to it.
+  Plus one reading page. **Why:** picking lessons by number was overkill.
 
