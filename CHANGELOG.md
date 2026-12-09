@@ -485,4 +485,7 @@ in the app give one step at a time instead of the whole solution.
 - Dec 9, later: simpler. One step: open the workbook, start at the beginning,
   do as much as he can, bring it to the tutor. Answer key button next to it.
   Plus one reading page. **Why:** picking lessons by number was overkill.
+- Dec 9: Plan tab cut down to one step: start the workbook at the beginning and
+  do as much as he can, with the answer key to check last, plus one reading
+  page. **Why:** splitting it by set and lesson overcomplicated a single PDF.
 
