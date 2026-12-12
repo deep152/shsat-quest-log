@@ -1519,13 +1519,24 @@ function WeakSpots() {
 // titles, so they keep working even if a video moves.
 const yt = (q) => (q.startsWith("http") ? q : "https://www.youtube.com/results?search_query=" + encodeURIComponent(q));
 const PLAN = {
-  title: "Workbook",
+  title: "Test day",
   sections: [
-    { label: "WORKBOOK", items: [
-      { id: "1209f", text: "Start at the beginning and do as much as you can", page: "Try each question first. Stuck? Read the lesson under it.",
-        files: [["Open the workbook", "practice/workbook.pdf"], ["Answer key (check last)", "practice/workbook-answers.pdf"]],
-        ask: "Which lessons still don't make sense?" },
-      { id: "1209e", text: "Reading: 1 page", page: "Nonfiction p.95 or Fiction & Poetry p.139" },
+    { label: "TEST DAY · GRAMMAR QUIZ", items: [
+      { id: "1212a", text: "Right or wrong? Say your answer, then tap to check", page: "Tap twice for a hint, three times for the answer",
+        hints: [
+        {"t": "I studied all week, I feel ready.", "h1": "Is each half a full sentence?", "h2": "Two full sentences can't be joined by just a comma.", "ans": "Wrong. Fix: I studied all week, so I feel ready. (or use ; or a period)"},
+        {"t": "My dog, a golden retriever loves to swim.", "h1": "Can you cross out the extra info?", "h2": "Extra info needs commas on BOTH sides.", "ans": "Add a comma after “retriever.”"},
+        {"t": "We brought: snacks, water, and pencils.", "h1": "Is “We brought” a full sentence?", "h2": "A colon only comes after a full sentence.", "ans": "Wrong. No colon: We brought snacks, water, and pencils."},
+        {"t": "The list of answers are on the desk.", "h1": "What is the real subject?", "h2": "Ignore “of answers.” The subject is “list.”", "ans": "The list of answers IS on the desk."},
+        {"t": "Walking home, the rain started.", "h1": "Who was walking?", "h2": "The describing part must sit next to who's doing it.", "ans": "Walking home, I got caught in the rain."},
+        {"t": "He opens the door and walked out.", "h1": "Past or present?", "h2": "Don't switch tense in one sentence.", "ans": "He opened the door and walked out."},
+        {"t": "I like math, science, and reading.", "h1": "How many items?", "h2": "3 or more items get commas between them.", "ans": "Right. Nothing to fix."},
+        {"t": "The students, finished the test.", "h1": "Where's the subject and verb?", "h2": "No comma between the subject and its verb.", "ans": "The students finished the test."},
+      ] },
+    ] },
+    { label: "BEFORE YOU GO IN", items: [
+      { id: "1212b", text: "Two full sentences: never join them with just a comma" },
+      { id: "1212c", text: "About 3 minutes a question, then best guess and move on. Answer every one." },
     ] },
   ],
 };

@@ -488,4 +488,7 @@ in the app give one step at a time instead of the whole solution.
 - Dec 9: Plan tab cut down to one step: start the workbook at the beginning and
   do as much as he can, with the answer key to check last, plus one reading
   page. **Why:** splitting it by set and lesson overcomplicated a single PDF.
+- Dec 12 (test day): Plan tab is an 8-question grammar quiz using the same
+  tap-to-show steps (hint, rule, answer), plus two reminders for the test.
+  **Why:** a quick review in the car on the way to the test.
 
