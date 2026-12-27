@@ -40,7 +40,8 @@ from watching my brother actually use it. Each version's full code is in
 | 28 | Nov 7 | [Final stretch: Tutorverse + Diagnostics](versions/2026-11-07-v28-diagnostic-redos.jsx) |
 | 29 | Nov 15 | [Kaplan folded away, Tutorverse by priority](versions/2026-11-15-v29-kaplan-shelf.jsx) |
 | 30 | Nov 19 | [Plan tab](versions/2026-11-19-v30-plan-tab.jsx) |
-| 31 | Dec 2 | [Practice sheet with hints (current)](versions/2026-12-02-v31-practice-hints.jsx) |
+| 31 | Dec 2 | [Practice sheet with hints](versions/2026-12-02-v31-practice-hints.jsx) |
+| 32 | Dec 26 | [After the test: Home, Practice, Progress (current)](versions/2026-12-26-v32-after-the-test.jsx) |
 
 ---
 
@@ -455,7 +456,7 @@ It's called "Plan", not "Today", so it reads as a guide, not a deadline.
   **Why:** he solves some questions a shortcut way (like counting on a grid for
   a midpoint) that won't work when the test only gives the points.
 
-### v31 · Dec 2 · Practice sheet with hints (current)
+### v31 · Dec 2 · Practice sheet with hints
 - The Plan tab now starts with **Practice 2**: 12 questions like the ones he
   missed, as a PDF he opens and does on paper, plus a one-page cheat sheet.
   Both live in `practice/` so GitHub Pages hosts them.
@@ -491,4 +492,23 @@ in the app give one step at a time instead of the whole solution.
 - Dec 12 (test day): Plan tab is an 8-question grammar quiz using the same
   tap-to-show steps (hint, rule, answer), plus two reminders for the test.
   **Why:** a quick review in the car on the way to the test.
+
+### v32 · Dec 26 · After the test: Home, Practice, Progress (current)
+- A new, light look with three tabs instead of five: **Home**, **Practice**, **Progress**.
+- Home shows one big "Up next" card and today's three things: Homework, Read
+  (Harry Potter, Book 1), and a practice set when one is due. Each is one tap.
+- A streak ("6 days in a row"). Any check-off counts, and old cleared days count too.
+- Practice: two short Tutorverse sets a week, one reading and one math, each just
+  "Do it" then "Check it". No scores to type in.
+- Progress: the Harry Potter books, the days he studied in the last 4 weeks, and
+  how many practice sets he's done.
+- The whole SHSAT app is still there, unchanged, as **Legacy**. It's hidden: hold
+  the word "Progress" at the top of the Progress tab. "← Back" goes back.
+- New storage keys `guri-daily:<date>`, `guri-practice`, `guri-active-days`. No old
+  key changed, and nothing new is sent to the Sheet.
+
+**Why:** he took the test on Dec 12, so the SHSAT plan was done. The app had to
+stay worth opening without turning into homework itself: typing in homework,
+reading % or scores would burn him out, so everything is a single tap. His SHSAT
+history stays, just out of the way.
 

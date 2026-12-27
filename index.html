@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Guri's SHSAT Quest Log</title>
-<style>html,body{margin:0;background:#0B0E14;}</style>
+<title>Guri's Quest Log</title>
+<style>html,body{margin:0;background:#F6F5F1;}</style>
 <!-- Versions are pinned on purpose. An unpinned Babel link silently upgraded to
      Babel 8, which converts JSX differently and broke this page (Oct 2026). -->
 <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -38,6 +38,11 @@ if (DEMO_PREFIX) {
       localStorage.setItem("demo:guri-kaplanweek:2026-10-12", JSON.stringify({ m1: true, m2: true, m3: true, m5: "2026-10-28", m6: "tutor:2026-10-30", m7: "2026-10-31", e1: true, e2: true, e3: "2026-10-29", w1: "2026-11-01" }));
       localStorage.setItem("demo:guri-notes", JSON.stringify([{ id: 1, stamp: "Fri 10/30", text: "#3 and #7, number lines", lessonId: "m6" }]));
     }
+    // sample streak for the new Home screen
+    if (localStorage.getItem("demo:guri-active-days") === null) {
+      const k = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+      localStorage.setItem("demo:guri-active-days", JSON.stringify([1, 2, 3, 4, 5, 8, 9, 10].map(k)));
+    }
   } catch (e) {}
 }
 window.storage = {
@@ -51,8 +56,10 @@ window.storage = {
   },
 };
 
-// Guri's SHSAT Quest Log
-// A daily tracker app I built for my younger brother while he preps for the SHSAT.
+// Guri's Quest Log
+// A daily tracker app I built for my younger brother. It started as SHSAT prep
+// (that version still opens, hidden, as "Legacy"); since the test it's just
+// homework, reading, and a short practice set now and then.
 // It tracks what he studied and for how long (Kaplan Math / ELA, school homework,
 // Khan's homework), how long he was on his phone, and a few simple checkboxes for
 // the rest of his day. His PS5 unlocks once he hits his Kaplan goal and checks
@@ -209,7 +216,440 @@ const SPAM_WINDOW = 60000;  // ...inside one minute = he's just messing with the
 const EMPTY_TIMES = { study: [], phone: [] };
 
 // ---- root component --------------------------------------------------
+// ---- the app since Dec 26 ----------------------------------------------
+// The test is done, so the app is now three short tabs: Home, Practice and
+// Progress. Every day is just Homework, Read, and a practice set now and then,
+// so it never feels like work to open. Each one is one tap: nothing to type,
+// no scores, because typing things in is what makes a kid stop using it.
+// All the SHSAT stuff is still saved and still opens as "Legacy": hold the
+// word Progress at the top of the Progress tab. It's hidden on purpose.
+
+// Change `book` when he starts the next one (you add it to his Kindle).
+const READING_NOW = { title: "Harry Potter", book: 1, of: 7 };
+
+// New storage keys (never reuse the old ones, see CLAUDE.md):
+const DAILY_KEY = (k) => `guri-daily:${k}`; // { hw: at, read: at } for that day
+const PRACTICE_KEY = "guri-practice";       // { "<Monday>": { readDo, readCheck, mathDo, mathCheck } } each the day it was done
+const ACTIVE_KEY = "guri-active-days";      // days he checked off at least one thing, for the streak
+
+// Two short Tutorverse sets a week. Just "do it" and "check it": a score to
+// type in would make it feel like a test again.
+const SETS = [
+  { id: "read", name: "Reading set", where: "Tutorverse: one reading section", min: 15 },
+  { id: "math", name: "Math set", where: "Tutorverse: one math section", min: 20 },
+];
+
+const N = {
+  bg: "#F6F5F1", card: "#FFFFFF", line: "#E4E2DB", soft: "#ECEAE3", row: "#EFEDE7",
+  ink: "#1C1C1A", sub: "#5F5E59", faint: "#8A8983", accent: "#2F5BEA", tint: "#EEF2FD",
+  fire: "#EA580C", green: "#15803D", gold: "#E0B25A", book: "#7F1D1D",
+};
+const NEW_FONTS = `
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: ${N.bg}; }
+`;
+
+// Weeks start Monday for practice sets.
+function mondayOf(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  const day = new Date(y, m - 1, d).getDay();
+  return addDays(key, -((day + 6) % 7));
+}
+// Days in a row, counting back from today. If he hasn't done anything yet
+// today, the streak still shows from yesterday: the day isn't over.
+function streakOf(days, todayKey) {
+  const set = new Set(days);
+  let k = set.has(todayKey) ? todayKey : addDays(todayKey, -1);
+  let n = 0;
+  while (set.has(k)) { n++; k = addDays(k, -1); }
+  return n;
+}
+function bestStreakOf(days) {
+  let best = 0, run = 0, prev = null;
+  for (const k of [...new Set(days)].sort()) {
+    run = prev && addDays(prev, 1) === k ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = k;
+  }
+  return best;
+}
+const saveJSON = (k, v) => { try { window.storage.set(k, JSON.stringify(v)).catch(() => {}); } catch (e) {} };
+async function loadJSON(k, fallback) {
+  try { const r = await window.storage.get(k); return r?.value ? JSON.parse(r.value) : fallback; } catch (e) { return fallback; }
+}
+
 function GuriQuestLog() {
+  const [legacy, setLegacy] = useState(false);
+  const [tab, setTab] = useState("home");
+  const [now, setNow] = useState(Date.now());
+  const [day, setDay] = useState({});
+  const [practice, setPractice] = useState({});
+  const [active, setActive] = useState([]);
+  const [oldDays, setOldDays] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+
+  const todayKey = dateKeyFor(new Date(now));
+  const weekKey = mondayOf(todayKey);
+  const week = practice[weekKey] || {};
+
+  // If the app sat open overnight, coming back to it starts the new day.
+  useEffect(() => {
+    const onShow = () => { if (document.visibilityState === "visible") setNow(Date.now()); };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      setDay(await loadJSON(DAILY_KEY(todayKey), {}));
+      setPractice(await loadJSON(PRACTICE_KEY, {}));
+      setActive(await loadJSON(ACTIVE_KEY, []));
+      setOldDays(await loadJSON("guri-completed-dates", [])); // read only: old cleared days still count on the calendar
+      setLoaded(true);
+    })();
+  }, [todayKey]);
+
+  // Today counts toward the streak if anything at all is checked.
+  function syncActive(d, p) {
+    const w = p[weekKey] || {};
+    const any = !!(d.hw || d.read) || Object.values(w).includes(todayKey);
+    if (any === active.includes(todayKey)) return;
+    const next = any ? [...active, todayKey] : active.filter((k) => k !== todayKey);
+    setActive(next);
+    saveJSON(ACTIVE_KEY, next);
+  }
+  function toggleDay(id) {
+    const next = { ...day };
+    if (next[id]) delete next[id]; else next[id] = Date.now();
+    setDay(next);
+    saveJSON(DAILY_KEY(todayKey), next);
+    syncActive(next, practice);
+  }
+  function toggleStep(setId, step) {
+    const w = { ...week };
+    const k = setId + step;
+    if (w[k]) {
+      delete w[k];
+      if (step === "Do") delete w[setId + "Check"]; // can't have checked it without doing it
+    } else {
+      w[k] = todayKey;
+      if (step === "Check" && !w[setId + "Do"]) w[setId + "Do"] = todayKey;
+    }
+    const next = { ...practice, [weekKey]: w };
+    setPractice(next);
+    saveJSON(PRACTICE_KEY, next);
+    syncActive(day, next);
+  }
+
+  if (legacy) return <LegacyView onBack={() => setLegacy(false)} />;
+
+  if (!loaded) return <div style={{ minHeight: "100vh", background: N.bg }}><style>{NEW_FONTS}</style></div>;
+
+  const allDays = [...active, ...oldDays];
+  const streak = streakOf(allDays, todayKey);
+  const shared = { todayKey, week, day, practice, toggleDay, toggleStep, setTab, streak, allDays };
+
+  return (
+    <div style={NS.shell}>
+      <style>{NEW_FONTS}</style>
+      <div style={NS.page}>
+        {tab === "home" && <HomeTab {...shared} />}
+        {tab === "practice" && <PracticeTab {...shared} />}
+        {tab === "progress" && <ProgressTab {...shared} openLegacy={() => { window.scrollTo(0, 0); setLegacy(true); }} />}
+      </div>
+      <NavBar tab={tab} setTab={(t) => { window.scrollTo(0, 0); setTab(t); }} />
+    </div>
+  );
+}
+
+// The SHSAT app exactly as it was, with a way back.
+function LegacyView({ onBack }) {
+  return (
+    <div style={{ background: "#0B0E14", minHeight: "100vh", fontFamily: "Inter, -apple-system, sans-serif" }}>
+      <div style={{ maxWidth: 480, margin: "0 auto", display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", borderBottom: "1px solid #1E2530" }}>
+        <button onClick={onBack} style={{ height: 36, padding: "0 14px", borderRadius: 10, border: "1px solid #2A3240", background: "#12161F", color: "#E8ECF4", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>← Back</button>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, color: N.gold }}>LEGACY</div>
+          <div style={{ fontSize: 13, color: "#8A94A8" }}>SHSAT, Dec 12. Results come in the spring.</div>
+        </div>
+      </div>
+      <LegacyApp />
+    </div>
+  );
+}
+
+// ---- Home ----------------------------------------------------------------
+function todayItems({ day, week, todayKey }) {
+  // The practice set shows until both are done this week. Once one is
+  // finished today it stays (checked) so today's list doesn't jump around.
+  const doneToday = SETS.find((s) => week[s.id + "Check"] === todayKey);
+  const next = SETS.find((s) => !week[s.id + "Check"]);
+  const set = doneToday || next;
+  return [
+    { id: "hw", name: "Homework", sub: "Whatever's due", done: !!day.hw },
+    set && { id: "set", name: set.name, sub: "Do it, then check it", done: !!week[set.id + "Check"], set },
+    { id: "read", name: "Read", sub: `${READING_NOW.title}, Book ${READING_NOW.book}`, done: !!day.read },
+  ].filter(Boolean);
+}
+
+function HomeTab(props) {
+  const { todayKey, toggleDay, setTab, streak, week } = props;
+  const items = todayItems(props);
+  const up = items.find((i) => !i.done);
+  const doneCount = items.filter((i) => i.done).length;
+  const [y, m, d] = todayKey.split("-").map(Number);
+  const dateLine = new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+  const tap = (i) => (i.id === "set" ? setTab("practice") : toggleDay(i.id));
+
+  return (
+    <>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div>
+          <div style={{ fontSize: 14, color: N.sub }}>{dateLine}{DEMO && <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: N.fire }}>DEMO</span>}</div>
+          <h1 style={NS.h1}>Hi Guri</h1>
+        </div>
+        <StreakBadge n={streak} />
+      </div>
+
+      <div style={NS.hero}>
+        {up ? (
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={NS.kicker}>UP NEXT</div>
+              <div style={NS.small}>{doneCount} of {items.length} done today</div>
+            </div>
+            <div>
+              <h2 style={NS.h2}>{up.name}</h2>
+              <div style={{ fontSize: 15, color: N.sub, marginTop: 6 }}>
+                {up.id === "set" ? `${up.set.where} · about ${up.set.min} min` : up.sub}
+              </div>
+            </div>
+            <button onClick={() => tap(up)} style={NS.primary}>{up.id === "set" ? (week[up.set.id + "Do"] ? "Check it" : "Start") : "Done"}</button>
+          </>
+        ) : (
+          <>
+            <div style={NS.kicker}>ALL DONE TODAY</div>
+            <h2 style={NS.h2}>Nice work.</h2>
+            <div style={{ fontSize: 15, color: N.sub }}>That's everything. See you tomorrow.</div>
+          </>
+        )}
+      </div>
+
+      <div>
+        <div style={NS.label}>Today</div>
+        <div style={NS.list}>
+          {items.map((i, n) => (
+            <button key={i.id} onClick={() => tap(i)} style={{ ...NS.listRow, borderBottom: n < items.length - 1 ? `1px solid ${N.row}` : "none" }}>
+              <Dot done={i.done} next={up && up.id === i.id} />
+              <div style={{ flex: 1, textAlign: "left" }}>
+                <div style={{ fontSize: 15, fontWeight: i.done ? 400 : 600, color: i.done ? N.faint : N.ink, textDecoration: i.done ? "line-through" : "none" }}>{i.name}</div>
+                <div style={{ ...NS.small, marginTop: 2 }}>{i.sub}</div>
+              </div>
+              {i.id === "set" && !i.done && <span style={{ color: N.faint, fontSize: 18 }}>›</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ ...NS.card, padding: "14px 16px", display: "flex", gap: 14, alignItems: "center" }}>
+        <BookTile n={READING_NOW.book} w={36} h={48} />
+        <div>
+          <div style={{ ...NS.kicker, color: N.sub }}>READING NOW</div>
+          <div style={{ fontSize: 15, fontWeight: 600, marginTop: 2 }}>{READING_NOW.title}, Book {READING_NOW.book}</div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ---- Practice ------------------------------------------------------------
+function PracticeTab({ week, toggleStep, todayKey }) {
+  const doneSets = SETS.filter((s) => week[s.id + "Check"]).length;
+  const next = SETS.find((s) => !week[s.id + "Check"]);
+  return (
+    <>
+      <div>
+        <h1 style={NS.h1}>Practice</h1>
+        <div style={{ fontSize: 14, color: N.sub, marginTop: 4 }}>Two short sets a week so it stays fresh.</div>
+      </div>
+      <div>
+        <div style={{ display: "flex", gap: 8 }}>
+          {SETS.map((s, n) => <div key={s.id} style={{ flex: 1, height: 8, borderRadius: 4, background: n < doneSets ? N.accent : N.soft }} />)}
+        </div>
+        <div style={{ ...NS.small, marginTop: 8 }}>
+          {doneSets === SETS.length ? "Both done this week. New ones on Monday." : `This week: ${doneSets} of ${SETS.length} done`}
+        </div>
+      </div>
+      {SETS.map((s) => {
+        const isNext = next && next.id === s.id;
+        const did = week[s.id + "Do"], checked = week[s.id + "Check"];
+        return (
+          <div key={s.id} style={isNext ? NS.hero : { ...NS.card, padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ ...NS.kicker, color: isNext ? N.accent : N.sub }}>{s.name.toUpperCase()}</div>
+              {checked
+                ? <div style={{ fontSize: 13, fontWeight: 600, color: N.green }}>Done {checked === todayKey ? "today" : shortDay(checked)}</div>
+                : <div style={NS.small}>about {s.min} min</div>}
+            </div>
+            <Step n={1} label="Do it" sub={s.where} done={!!did} now={isNext && !did} onTap={() => toggleStep(s.id, "Do")} />
+            <Step n={2} label="Check it" sub="Answer key in the back of the book" done={!!checked} now={isNext && !!did && !checked} onTap={() => toggleStep(s.id, "Check")} />
+          </div>
+        );
+      })}
+    </>
+  );
+}
+function shortDay(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "short" });
+}
+function Step({ n, label, sub, done, now, onTap }) {
+  return (
+    <button onClick={onTap} style={{ display: "flex", gap: 12, alignItems: "flex-start", width: "100%", padding: "4px 0", border: 0, background: "transparent", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+      {done ? <Dot done /> : (
+        <div style={{ width: 24, height: 24, flex: "none", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, background: now ? N.accent : "transparent", color: now ? "#FFF" : N.faint, border: now ? "none" : "2px solid #CFCDC6" }}>{n}</div>
+      )}
+      <div style={{ flex: 1 }}>
+        <div style={{ fontSize: 15, fontWeight: done ? 400 : 600, color: done ? N.faint : N.ink, textDecoration: done ? "line-through" : "none" }}>{label}</div>
+        <div style={{ ...NS.small, marginTop: 2 }}>{sub}</div>
+      </div>
+    </button>
+  );
+}
+
+// ---- Progress ------------------------------------------------------------
+let holdTimer = null;
+function ProgressTab({ todayKey, practice, streak, allDays, openLegacy }) {
+  const studied = new Set(allDays);
+  const cells = Array.from({ length: 28 }, (_, i) => addDays(todayKey, i - 27));
+  const counts = SETS.map((s) => Object.values(practice).filter((w) => w && w[s.id + "Check"]).length);
+  // Hidden way into Legacy: hold the title for a second and a half.
+  const hold = {
+    onPointerDown: () => { clearTimeout(holdTimer); holdTimer = setTimeout(openLegacy, 1500); },
+    onPointerUp: () => clearTimeout(holdTimer),
+    onPointerLeave: () => clearTimeout(holdTimer),
+    onPointerCancel: () => clearTimeout(holdTimer),
+    onContextMenu: (e) => e.preventDefault(),
+  };
+  return (
+    <>
+      <h1 {...hold} style={{ ...NS.h1, userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}>Progress</h1>
+
+      <div style={{ ...NS.card, padding: 18, display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+          <div style={NS.cardTitle}>{READING_NOW.title}</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: N.accent }}>Reading Book {READING_NOW.book}</div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          {Array.from({ length: READING_NOW.of }, (_, i) => i + 1).map((b) => (
+            <div key={b} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+              <div style={{ width: "100%", height: 44, borderRadius: 6, background: b <= READING_NOW.book ? N.book : N.soft, opacity: b < READING_NOW.book ? 0.55 : 1 }} />
+              <div style={{ fontSize: 12, color: b === READING_NOW.book ? N.ink : N.faint, fontWeight: b === READING_NOW.book ? 600 : 400 }}>{b}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ ...NS.card, padding: 18, display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={NS.cardTitle}>Days studied</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 600 }}><Flame />{streak} in a row</div>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 6 }}>
+          {cells.map((k) => (
+            <div key={k} title={k} style={{ height: 20, borderRadius: 6, background: studied.has(k) ? N.accent : N.soft, boxShadow: k === todayKey ? `0 0 0 2px ${N.bg}, 0 0 0 3px ${N.ink}` : "none" }} />
+          ))}
+        </div>
+        <div style={NS.small}>Last 4 weeks · best streak: {bestStreakOf(allDays)} days</div>
+      </div>
+
+      <div style={{ ...NS.card, padding: 18, display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={NS.cardTitle}>Practice sets done</div>
+        {SETS.map((s, n) => (
+          <div key={s.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 15 }}>
+            <div>{s.name.replace(" set", "")}</div>
+            <div style={{ fontWeight: 600 }}>{counts[n]}</div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// ---- small pieces ----------------------------------------------------------
+function NavBar({ tab, setTab }) {
+  const tabs = [
+    { id: "home", label: "Home", icon: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /> },
+    { id: "practice", label: "Practice", icon: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></> },
+    { id: "progress", label: "Progress", icon: <><line x1="6" y1="20" x2="6" y2="13" /><line x1="12" y1="20" x2="12" y2="8" /><line x1="18" y1="20" x2="18" y2="4" /></> },
+  ];
+  return (
+    <nav style={NS.nav}>
+      <div style={{ maxWidth: 480, margin: "0 auto", display: "flex", justifyContent: "space-around" }}>
+        {tabs.map((t) => {
+          const on = tab === t.id;
+          return (
+            <button key={t.id} onClick={() => setTab(t.id)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, minWidth: 72, padding: "8px 0", border: 0, background: "transparent", color: on ? N.accent : N.sub, fontSize: 12, fontWeight: on ? 600 : 500, cursor: "pointer", fontFamily: "inherit" }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{t.icon}</svg>
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+function Flame() {
+  return <svg width="18" height="18" viewBox="0 0 24 24" fill={N.fire} aria-hidden="true"><path d="M12 2c1 3.5 5 5.8 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.4 2-4.5.2 1.6 1 2.7 2 3 0-3 .3-6 1-9z" /></svg>;
+}
+function StreakBadge({ n }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 16, background: N.card, border: `1px solid ${N.line}` }}>
+      <Flame />
+      <div>
+        <div style={{ fontSize: 17, fontWeight: 700, lineHeight: 1 }}>{n} {n === 1 ? "day" : "days"}</div>
+        <div style={{ fontSize: 11, color: N.sub, marginTop: 2 }}>in a row</div>
+      </div>
+    </div>
+  );
+}
+function Dot({ done, next }) {
+  if (done) return (
+    <div style={{ width: 24, height: 24, flex: "none", borderRadius: 12, background: N.ink, color: "#FFF", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+    </div>
+  );
+  return <div style={{ width: 24, height: 24, flex: "none", borderRadius: 12, border: `2px solid ${next ? N.accent : "#CFCDC6"}` }} />;
+}
+function BookTile({ n, w, h }) {
+  return (
+    <div style={{ width: w, height: h, flex: "none", borderRadius: 6, background: N.book, color: "#FDE68A", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 600, lineHeight: 1.1 }}>
+      <div style={{ fontSize: 16, fontWeight: 700 }}>{n}</div>BOOK
+    </div>
+  );
+}
+
+const NS = {
+  shell: { minHeight: "100vh", background: N.bg, color: N.ink, fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" },
+  page: { maxWidth: 480, margin: "0 auto", padding: "28px 20px 110px", display: "flex", flexDirection: "column", gap: 18 },
+  h1: { margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em" },
+  h2: { margin: 0, fontSize: 30, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.1 },
+  kicker: { fontSize: 12, fontWeight: 600, letterSpacing: "0.08em", color: N.accent },
+  small: { fontSize: 13, color: N.sub },
+  label: { fontSize: 15, fontWeight: 600, marginBottom: 10 },
+  cardTitle: { fontSize: 15, fontWeight: 600 },
+  card: { background: N.card, borderRadius: 22, border: `1px solid ${N.line}` },
+  hero: { background: N.card, borderRadius: 24, padding: 22, display: "flex", flexDirection: "column", gap: 16, boxShadow: "0 1px 2px rgba(28,28,26,0.06), 0 8px 24px rgba(28,28,26,0.06)" },
+  primary: { height: 50, border: 0, borderRadius: 14, background: N.accent, color: "#FFF", fontSize: 16, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" },
+  list: { background: N.card, borderRadius: 18, border: `1px solid ${N.line}`, overflow: "hidden" },
+  listRow: { display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "14px 16px", border: 0, background: "transparent", cursor: "pointer", fontFamily: "inherit", color: N.ink },
+  nav: { position: "fixed", left: 0, right: 0, bottom: 0, background: N.card, borderTop: `1px solid ${N.line}`, paddingBottom: "calc(6px + env(safe-area-inset-bottom))" },
+};
+
+// ---- Legacy: the SHSAT app, unchanged below this line ---------------------
+
+function LegacyApp() {
   const [tab, setTab] = useState("today");
   const [checked, setChecked] = useState({});        // today's green checkboxes
   const [times, setTimes] = useState(EMPTY_TIMES);   // today's timer logs
